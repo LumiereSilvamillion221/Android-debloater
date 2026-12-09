@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lucid</string>
+    <string name="accessibility_description">Lets Lucid open an app\'s info screen in Settings and tap Disable or Enable for you, so apps can be turned off without a computer. It only reads the Settings screen and the system uninstall dialog, and nothing leaves your phone.</string>
 </resources>

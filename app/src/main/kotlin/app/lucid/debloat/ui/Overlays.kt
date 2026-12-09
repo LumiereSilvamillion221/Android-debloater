@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -48,12 +49,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.Intent
+import android.provider.Settings
 import app.lucid.debloat.MainViewModel
+import app.lucid.debloat.NeedConnect
 import app.lucid.debloat.OpState
 import app.lucid.debloat.Pending
 import app.lucid.debloat.Tab
 import app.lucid.debloat.data.Act
+import app.lucid.debloat.automation.AutomationController
 import app.lucid.debloat.data.AppItem
+import app.lucid.debloat.data.Backend
 import app.lucid.debloat.data.PackageScanner
 import app.lucid.debloat.data.Rating
 import kotlinx.coroutines.Dispatchers
@@ -202,6 +208,14 @@ fun BoxScope.DetailSheet(vm: MainViewModel, item: AppItem?) {
                 }
             }
         }
+        if (shown.installed) {
+            Spacer(Modifier.height(10.dp))
+            GlassButton(
+                "Open app info in Settings",
+                { runCatching { AutomationController.openAppInfo(ctx, shown.pkg) } },
+                small = true,
+            )
+        }
     }
 }
 
@@ -221,6 +235,7 @@ fun BoxScope.ConfirmDialog(vm: MainViewModel, pending: Pending?) {
         val risky = p.items.count { it.rating == Rating.RISKY }
         val unrated = p.items.count { it.isSystem && it.rating == Rating.UNKNOWN }
         val needsAck = destructive && (risky > 0 || unrated > 0)
+        val assist = p.backend == Backend.ASSIST
 
         Text(
             when (p.act) {
@@ -232,9 +247,13 @@ fun BoxScope.ConfirmDialog(vm: MainViewModel, pending: Pending?) {
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            when (p.act) {
-                Act.REMOVE -> "They're hidden for your profile only. The system copy stays, so you can bring them back from Restore."
-                Act.DISABLE -> "They stay installed but stop running and leave your launcher. Turn them back on from Restore."
+            when {
+                assist && destructive ->
+                    "Lucid opens each app's info screen in Settings and taps Disable for you. Keep your hands off the screen until it finishes. You can stop at any time."
+                assist ->
+                    "Lucid opens each app's info screen in Settings and taps Enable for you. Keep your hands off the screen until it finishes."
+                p.act == Act.REMOVE -> "They're hidden for your profile only. The system copy stays, so you can bring them back from Restore."
+                p.act == Act.DISABLE -> "They stay installed but stop running and leave your launcher. Turn them back on from Restore."
                 else -> "They'll return to how the phone shipped."
             },
             style = Type.BodyDim,
@@ -251,7 +270,7 @@ fun BoxScope.ConfirmDialog(vm: MainViewModel, pending: Pending?) {
                 if (unrated > 0) add("$unrated with no rating")
             }.joinToString(" and ")
             Text(
-                "Includes $parts. Removing the wrong system app can cause crashes or a boot loop.",
+                "Includes $parts. Disabling or removing the wrong system app can cause crashes or a boot loop.",
                 style = Type.Small.copy(color = Palette.Bloom),
             )
             Spacer(Modifier.height(10.dp))
@@ -281,6 +300,7 @@ fun BoxScope.ProgressDialog(vm: MainViewModel, op: OpState?) {
     var last by remember { mutableStateOf(op) }
     if (op != null) last = op
     val o = last
+    val status by vm.assistStatus.collectAsState()
     GlassDialog(visible = op != null, onDismiss = { if (op?.finished == true) vm.op.value = null }) {
         if (o == null) return@GlassDialog
         val verb = when (o.act) {
@@ -292,14 +312,22 @@ fun BoxScope.ProgressDialog(vm: MainViewModel, op: OpState?) {
             Text("$verb ${o.done + 1} of ${o.total}", style = Type.Title)
             Spacer(Modifier.height(6.dp))
             Text(o.current, style = Type.BodyDim, maxLines = 1)
+            if (o.backend == Backend.ASSIST && status.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text(status, style = Type.Small, maxLines = 1)
+            }
             Spacer(Modifier.height(18.dp))
             GlassProgress(if (o.total == 0) 0f else o.done.toFloat() / o.total)
+            if (o.backend == Backend.ASSIST) {
+                Spacer(Modifier.height(16.dp))
+                GlassButton("Stop", { vm.cancelOp() }, small = true)
+            }
         } else {
             val allGood = o.failures.isEmpty()
             Text(if (allGood) "All done" else "${o.succeeded} of ${o.total} done", style = Type.Title)
             Spacer(Modifier.height(8.dp))
             Text(
-                if (allGood) "Your list is updated. You can undo any of this from Restore." else "Some apps refused. The phone said:",
+                if (allGood) "Your list is updated. You can undo any of this from Restore." else "Some apps didn't change. Here's why:",
                 style = Type.BodyDim,
             )
             if (!allGood) {
@@ -315,20 +343,65 @@ fun BoxScope.ProgressDialog(vm: MainViewModel, op: OpState?) {
 }
 
 @Composable
-fun BoxScope.NeedConnectDialog(vm: MainViewModel, visible: Boolean) {
-    GlassDialog(visible = visible, onDismiss = { vm.needConnect.value = false }) {
-        Text("Connect first", style = Type.Title)
+fun BoxScope.NeedConnectDialog(vm: MainViewModel, info: NeedConnect?) {
+    var last by remember { mutableStateOf(info) }
+    if (info != null) last = info
+    val i = last
+    GlassDialog(visible = info != null, onDismiss = { vm.needConnect.value = null }) {
+        if (i == null) return@GlassDialog
+        Text("Removing needs the ADB link", style = Type.Title)
         Spacer(Modifier.height(10.dp))
         Text(
-            "Lucid needs a link to your phone's ADB service before it can change apps. It only takes a minute to set up.",
+            if (i.assistReady) {
+                "Fully removing apps needs a connection to your phone's ADB service. Lucid can disable these instead: they stop running and leave your launcher, and you can turn them back on from Restore."
+            } else {
+                "Lucid needs a link to your phone's ADB service before it can remove apps. You can also disable apps without it by switching on the accessibility helper in the Connect tab."
+            },
             style = Type.BodyDim,
         )
         Spacer(Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GlassButton("Not now", { vm.needConnect.value = false }, Modifier.weight(1f))
+            GlassButton("Not now", { vm.needConnect.value = null }, Modifier.weight(1f))
+            if (i.assistReady) {
+                GlassButton(
+                    "Disable instead",
+                    { vm.needConnect.value = null; vm.request(Act.DISABLE, i.items) },
+                    Modifier.weight(1f),
+                    accent = Palette.Ultraviolet,
+                )
+            } else {
+                GlassButton(
+                    "Open Connect",
+                    { vm.needConnect.value = null; vm.setTab(Tab.CONNECT) },
+                    Modifier.weight(1f),
+                    accent = Palette.Lagoon,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun BoxScope.NeedAssistDialog(vm: MainViewModel, visible: Boolean) {
+    val ctx = LocalContext.current
+    GlassDialog(visible = visible, onDismiss = { vm.needAssist.value = false }) {
+        Text("Turn on the accessibility helper", style = Type.Title)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "To disable apps without a computer, Lucid taps through Settings for you. Switch on Lucid in Accessibility settings (look under Downloaded services), then come back and try again.",
+            style = Type.BodyDim,
+        )
+        Spacer(Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlassButton("Not now", { vm.needAssist.value = false }, Modifier.weight(1f))
             GlassButton(
-                "Set up",
-                { vm.needConnect.value = false; vm.setTab(Tab.CONNECT) },
+                "Open settings",
+                {
+                    vm.needAssist.value = false
+                    runCatching {
+                        ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                },
                 Modifier.weight(1f),
                 accent = Palette.Lagoon,
             )

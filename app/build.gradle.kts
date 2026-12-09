@@ -12,8 +12,9 @@ android {
         applicationId = "app.lucid.debloat"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Phones only. Drops x86 emulator libs from Conscrypt to keep the APK small.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -42,6 +43,8 @@ android {
     kotlinOptions { jvmTarget = "17" }
 
     buildFeatures { compose = true }
+
+    testOptions { unitTests.isReturnDefaultValues = true }
 
     packaging {
         resources.excludes += setOf(
@@ -72,4 +75,8 @@ dependencies {
     implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
     implementation("com.github.MuntashirAkon:sun-security-android:1.1")
     implementation("org.conscrypt:conscrypt-android:2.5.3")
+
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
 }

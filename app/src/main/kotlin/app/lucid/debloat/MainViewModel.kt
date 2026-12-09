@@ -4,12 +4,22 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.lucid.debloat.adb.CmdResult
 import app.lucid.debloat.adb.ConnState
+import app.lucid.debloat.automation.AutoAct
+import app.lucid.debloat.automation.AutomationController
+import app.lucid.debloat.automation.AutomationHub
 import app.lucid.debloat.data.Act
 import app.lucid.debloat.data.AppItem
+import app.lucid.debloat.data.Backend
+import app.lucid.debloat.data.BackendPlanner
 import app.lucid.debloat.data.PackageScanner
 import app.lucid.debloat.data.Rating
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +31,10 @@ import kotlinx.coroutines.withContext
 enum class Tab { APPS, RESTORE, CONNECT }
 enum class Filter { BLOAT, SYSTEM }
 
-data class Pending(val act: Act, val items: List<AppItem>)
+data class Pending(val act: Act, val items: List<AppItem>, val backend: Backend)
+
+/** Shown when the work needs the ADB link. [assistReady] means disabling instead is possible right now. */
+data class NeedConnect(val items: List<AppItem>, val assistReady: Boolean)
 
 data class OpState(
     val act: Act,
@@ -31,6 +44,7 @@ data class OpState(
     val finished: Boolean = false,
     val succeeded: Int = 0,
     val failures: List<String> = emptyList(),
+    val backend: Backend = Backend.ADB,
 )
 
 class MainViewModel(private val app: Application) : AndroidViewModel(app) {
@@ -47,10 +61,16 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     val detail = MutableStateFlow<AppItem?>(null)
     val pending = MutableStateFlow<Pending?>(null)
     val op = MutableStateFlow<OpState?>(null)
-    val needConnect = MutableStateFlow(false)
+    val needConnect = MutableStateFlow<NeedConnect?>(null)
+    val needAssist = MutableStateFlow(false)
     val animatedBackground = MutableStateFlow(prefs.getBoolean("animated_bg", true))
 
     val conn: StateFlow<ConnState> get() = adb.state
+    val assistConnected: StateFlow<Boolean> get() = AutomationHub.connected
+    val assistStatus: StateFlow<String> get() = AutomationHub.status
+
+    private var opJob: Job? = null
+    private var lastRefresh = 0L
 
     /** Apps shown on the Apps tab: present and enabled. */
     val visible: StateFlow<List<AppItem>> = combine(allApps, filter, query, tab) { apps, f, q, t ->
@@ -95,7 +115,14 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
             val valid = list.filter { !it.locked }.map { it.pkg }.toSet()
             selected.value = selected.value.intersect(valid)
             loading.value = false
+            lastRefresh = System.currentTimeMillis()
         }
+    }
+
+    /** Coming back from Settings (or anywhere): pick up changes made outside Lucid, e.g. a manual disable. */
+    fun onResume() {
+        val running = op.value?.finished == false
+        if (!running && System.currentTimeMillis() - lastRefresh > 1_500) refresh()
     }
 
     fun setTab(t: Tab) { tab.value = t; selected.value = emptySet() }
@@ -120,11 +147,17 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     fun request(act: Act, items: List<AppItem>) {
         val usable = items.filter { !it.locked }
         if (usable.isEmpty()) return
-        if (conn.value !is ConnState.Connected) {
-            needConnect.value = true
-            return
+        val plan = BackendPlanner.plan(
+            act = act,
+            installedFlags = usable.map { it.installed },
+            adbConnected = conn.value is ConnState.Connected,
+            assistConnected = AutomationHub.connected.value,
+        )
+        when {
+            plan.backend != null -> pending.value = Pending(act, usable, plan.backend)
+            plan.need == BackendPlanner.Need.ASSIST -> needAssist.value = true
+            else -> needConnect.value = NeedConnect(usable, AutomationHub.connected.value)
         }
-        pending.value = Pending(act, usable)
     }
 
     fun requestSelected(act: Act) {
@@ -136,30 +169,68 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         val p = pending.value ?: return
         pending.value = null
         detail.value = null
-        viewModelScope.launch {
+        opJob = viewModelScope.launch {
             var ok = 0
             val failures = ArrayList<String>()
-            op.value = OpState(p.act, p.items.size, 0, p.items.first().label)
-            p.items.forEachIndexed { index, item ->
-                op.value = OpState(p.act, p.items.size, index, item.label, succeeded = ok, failures = failures.toList())
-                val itemAct = if (p.act == Act.RESTORE || p.act == Act.ENABLE) {
-                    if (!item.installed) Act.RESTORE else Act.ENABLE
-                } else {
-                    p.act
+            op.value = OpState(p.act, p.items.size, 0, p.items.first().label, backend = p.backend)
+            try {
+                p.items.forEachIndexed { index, item ->
+                    ensureActive()
+                    op.value = OpState(
+                        p.act, p.items.size, index, item.label,
+                        succeeded = ok, failures = failures.toList(), backend = p.backend,
+                    )
+                    val itemAct = BackendPlanner.itemAction(p.act, item.installed)
+                    val result = when (p.backend) {
+                        Backend.ADB -> runAdb(itemAct, item)
+                        Backend.ASSIST -> runAssist(itemAct, item)
+                    }
+                    if (result.ok) ok++ else failures += "${item.label}: ${result.message}"
                 }
-                var result = adb.perform(itemAct, item.pkg)
-                // An updated system app first loses its update; a second pass hides the factory copy.
-                if (result.ok && p.act == Act.REMOVE &&
-                    withContext(Dispatchers.Default) { PackageScanner.isStillInstalled(app, item.pkg) }
-                ) {
-                    result = adb.perform(Act.REMOVE, item.pkg)
+            } catch (e: CancellationException) {
+                failures += "Stopped before finishing."
+                throw e
+            } finally {
+                withContext(NonCancellable) {
+                    op.value = OpState(
+                        p.act, p.items.size, p.items.size, "",
+                        finished = true, succeeded = ok, failures = failures, backend = p.backend,
+                    )
+                    selected.value = emptySet()
+                    refresh()
                 }
-                if (result.ok) ok++ else failures += "${item.label}: ${result.message}"
             }
-            op.value = OpState(p.act, p.items.size, p.items.size, "", finished = true, succeeded = ok, failures = failures)
-            selected.value = emptySet()
-            refresh()
         }
+    }
+
+    fun cancelOp() {
+        AutomationHub.cancel()
+        opJob?.cancel()
+    }
+
+    private suspend fun runAdb(act: Act, item: AppItem): CmdResult {
+        var result = adb.perform(act, item.pkg)
+        // An updated system app first loses its update; a second pass hides the factory copy.
+        if (result.ok && act == Act.REMOVE &&
+            withContext(Dispatchers.Default) { PackageScanner.isStillInstalled(app, item.pkg) }
+        ) {
+            result = adb.perform(Act.REMOVE, item.pkg)
+        }
+        return result
+    }
+
+    /** Tap through Settings, then trust PackageManager rather than the tapping. */
+    private suspend fun runAssist(act: Act, item: AppItem): CmdResult {
+        val auto = if (act == Act.DISABLE) AutoAct.DISABLE else AutoAct.ENABLE
+        suspend fun reached(): Boolean = withContext(Dispatchers.Default) {
+            val (_, enabled) = PackageScanner.stateOf(app, item.pkg)
+            if (auto == AutoAct.DISABLE) !enabled else enabled
+        }
+        var r = AutomationController.perform(app, item.pkg, item.label, auto)
+        if (!reached() && r.needsSecondPass) {
+            r = AutomationController.perform(app, item.pkg, item.label, auto)
+        }
+        return if (reached()) CmdResult(true, "Done") else CmdResult(false, r.message)
     }
 
     fun connect() { viewModelScope.launch { adb.connect() } }

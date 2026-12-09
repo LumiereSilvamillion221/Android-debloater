@@ -383,6 +383,8 @@ fun ConnectScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
             }
         }
 
+        NoComputerCard(vm)
+
         if (vm.adb.supportsWirelessDebugging) {
             GlassPanel(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -420,14 +422,14 @@ fun ConnectScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
         GlassPanel(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    if (vm.adb.supportsWirelessDebugging) "Already ran adb tcpip?" else "Android 10 and older",
+                    if (vm.adb.supportsWirelessDebugging) "Already ran adb tcpip?" else "Full removal on Android 10",
                     style = Type.Title,
                 )
                 Text(
                     if (vm.adb.supportsWirelessDebugging) {
                         "If you switched ADB to network mode from a computer, connect to that port directly."
                     } else {
-                        "This Android version has no Wireless debugging, so ADB must be switched to network mode once from a computer. Turn on USB debugging, plug in, then run:"
+                        "Removing apps (not just disabling them) needs ADB. This Android version has no Wireless debugging, so only a computer can switch ADB to network mode. Turn on USB debugging, plug in, then run:"
                     },
                     style = Type.BodyDim,
                 )
@@ -479,5 +481,43 @@ fun ConnectScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
             }
         }
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun NoComputerCard(vm: MainViewModel) {
+    val ctx = LocalContext.current
+    val on by vm.assistConnected.collectAsState()
+    GlassPanel(Modifier.fillMaxWidth(), glow = if (on) Palette.Mint else Palette.Ultraviolet) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Dot(if (on) Palette.Mint else Palette.IceFaint, 10.dp)
+                Text("No computer needed", style = Type.Title)
+            }
+            Text(
+                "Lucid can disable and re-enable apps by tapping through Settings for you, using an accessibility helper. " +
+                    "It only watches the Settings screen and the system uninstall dialog, and nothing leaves your phone.",
+                style = Type.BodyDim,
+            )
+            Text(
+                if (on) "The helper is on. Disable and Bring back now work without ADB." else "The helper is off.",
+                style = Type.Label,
+            )
+            GlassButton(
+                if (on) "Accessibility settings" else "Turn it on",
+                {
+                    runCatching {
+                        ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                },
+                accent = if (on) null else Palette.Lagoon,
+                small = true,
+            )
+            Text(
+                "Switch on Lucid under Downloaded services (on some phones: Additional settings, then Accessibility). " +
+                    "Disabled apps stop running and leave your launcher. Phones protect some core apps, and those can't be disabled this way.",
+                style = Type.Small,
+            )
+        }
     }
 }
