@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="1024" height="1024">
+  <defs>
+    <clipPath id="tile"><rect width="108" height="108" rx="26"/></clipPath>
+    <clipPath id="orb"><circle cx="54" cy="54" r="25"/></clipPath>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="108" y2="108">
+      <stop offset="0" stop-color="#141943"/><stop offset="1" stop-color="#2A1B72"/>
+    </linearGradient>
+    <radialGradient id="teal" gradientUnits="userSpaceOnUse" cx="18" cy="94" r="74">
+      <stop offset="0" stop-color="#23D5D0" stop-opacity=".44"/><stop offset="1" stop-color="#23D5D0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet" gradientUnits="userSpaceOnUse" cx="94" cy="12" r="64">
+      <stop offset="0" stop-color="#7A5CFF" stop-opacity=".44"/><stop offset="1" stop-color="#7A5CFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bloom" gradientUnits="userSpaceOnUse" cx="92" cy="100" r="44">
+      <stop offset="0" stop-color="#FF6B93" stop-opacity=".31"/><stop offset="1" stop-color="#FF6B93" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fog" gradientUnits="userSpaceOnUse" cx="46" cy="42" r="44">
+      <stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/>
+    </radialGradient>
+    <linearGradient id="wipe" gradientUnits="userSpaceOnUse" x1="24" y1="64" x2="88" y2="34">
+      <stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset=".55" stop-color="#fff" stop-opacity=".72"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="30" y1="30" x2="78" y2="78">
+      <stop offset="0" stop-color="#fff" stop-opacity=".96"/><stop offset=".5" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#23D5D0" stop-opacity=".63"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="108" height="108" fill="url(#bg)"/>
+    <rect width="108" height="108" fill="url(#teal)"/>
+    <rect width="108" height="108" fill="url(#violet)"/>
+    <rect width="108" height="108" fill="url(#bloom)"/>
+    <circle cx="54" cy="54" r="25" fill="url(#fog)"/>
+    <g clip-path="url(#orb)"><path d="M24,58C44,62 62,44 88,30L88,40C64,56 44,76 24,70Z" fill="url(#wipe)"/></g>
+    <circle cx="54" cy="54" r="25" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+    <path d="M34,47A21.2,21.2 0 0 1 47,34" fill="none" stroke="#fff" stroke-opacity=".91" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M73,27.5L74.4,31.6L78.5,33L74.4,34.4L73,38.5L71.6,34.4L67.5,33L71.6,31.6Z" fill="#fff"/>
+    <circle cx="80" cy="66" r="2.2" fill="#fff" fill-opacity=".44"/>
+    <circle cx="84.5" cy="58.5" r="1.3" fill="#fff" fill-opacity=".33"/>
+  </g>
+</svg>

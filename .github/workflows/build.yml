@@ -1,0 +1,55 @@
+name: Build Lucid APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "branding/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Build release APK
+        shell: bash
+        run: gradle :app:assembleRelease --stacktrace --no-daemon 2>&1 | tee build.log
+
+      - name: Publish build log to ci-log branch
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/lg && cd /tmp/lg
+          { echo "run ${{ github.run_number }} status ${{ job.status }} sha ${{ github.sha }}"; tail -n 400 "$GITHUB_WORKSPACE/build.log" 2>/dev/null || true; } > build-tail.log
+          git init -q -b ci-log
+          git config user.name "lucid-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add build-tail.log
+          git commit -qm "build log ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-log
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk Lucid-Debloater.apk
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Lucid 1.0.${{ github.run_number }}
+          files: Lucid-Debloater.apk
+          make_latest: true
