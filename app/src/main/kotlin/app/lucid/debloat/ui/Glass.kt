@@ -3,6 +3,7 @@ package app.lucid.debloat.ui
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -50,9 +51,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.input.ImeAction
@@ -79,7 +82,7 @@ fun Modifier.glass(
         drawRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.15f * rim), 0.34f to Color.Transparent))
         drawRect(Brush.verticalGradient(0.72f to Color.Transparent, 1f to glow.copy(alpha = 0.20f * rim)))
         val outline = shape.createOutline(size, layoutDirection, this)
-        drawOutline(
+        strokeOutline(
             outline,
             Brush.linearGradient(
                 0f to Color.White.copy(alpha = 0.80f * rim),
@@ -89,9 +92,27 @@ fun Modifier.glass(
                 start = Offset.Zero,
                 end = Offset(size.width, size.height),
             ),
-            style = Stroke(1.6.dp.toPx()),
+            1.6.dp.toPx(),
         )
     }
+
+private fun DrawScope.strokeOutline(outline: Outline, brush: Brush, width: Float) {
+    val style = Stroke(width)
+    when (outline) {
+        is Outline.Rectangle -> drawRect(brush, topLeft = outline.rect.topLeft, size = outline.rect.size, style = style)
+        is Outline.Rounded -> {
+            val r = outline.roundRect
+            drawRoundRect(
+                brush,
+                topLeft = Offset(r.left, r.top),
+                size = Size(r.width, r.height),
+                cornerRadius = r.topLeftCornerRadius,
+                style = style,
+            )
+        }
+        is Outline.Generic -> drawPath(outline.path, brush, style = style)
+    }
+}
 
 /** A little spring squish on press, like pressing into liquid. */
 fun Modifier.pressable(enabled: Boolean = true, onClick: () -> Unit): Modifier = composed {
