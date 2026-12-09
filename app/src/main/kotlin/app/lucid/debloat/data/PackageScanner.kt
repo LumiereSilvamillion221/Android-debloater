@@ -59,6 +59,12 @@ object PackageScanner {
         (ai.flags and ApplicationInfo.FLAG_INSTALLED) != 0
     }.getOrDefault(false)
 
+    /** (installed for this user, enabled) straight from PackageManager. This is the source of truth after any change. */
+    fun stateOf(ctx: Context, pkg: String): Pair<Boolean, Boolean> = runCatching {
+        val ai = ctx.packageManager.getApplicationInfo(pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES or PackageManager.MATCH_DISABLED_COMPONENTS)
+        Pair((ai.flags and ApplicationInfo.FLAG_INSTALLED) != 0, ai.enabled)
+    }.getOrDefault(Pair(false, false))
+
     fun versionOf(ctx: Context, pkg: String): String? = runCatching {
         ctx.packageManager.getPackageInfo(pkg, PackageManager.MATCH_UNINSTALLED_PACKAGES).versionName
     }.getOrNull()

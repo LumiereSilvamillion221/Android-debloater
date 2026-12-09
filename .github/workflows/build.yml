@@ -1,11 +1,12 @@
-name: Build Lucid APK
+name: Build, test on Android 10, release
 
 on:
   push:
-    branches: [main]
+    branches: [main, "dev/**"]
     paths-ignore:
       - "**.md"
       - "branding/**"
+      - "docs/**"
   workflow_dispatch:
 
 permissions:
@@ -26,30 +27,136 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
-      - name: Build release APK
+      - name: Unit tests and builds (debug, instrumented-test, release)
         shell: bash
-        run: gradle :app:assembleRelease --stacktrace --no-daemon 2>&1 | tee build.log
+        run: |
+          gradle --continue --stacktrace --no-daemon \
+            :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease \
+            2>&1 | tee build.log
 
-      - name: Publish build log to ci-log branch
+      - name: Inspect the release APK
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p evidence apks
+          APK=app/build/outputs/apk/release/app-release.apk
+          if [ -f "$APK" ]; then
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            {
+              echo "== file"; ls -l "$APK"
+              echo; echo "== aapt2 dump badging (identity, SDK levels, permissions)"
+              "$BT/aapt2" dump badging "$APK" | grep -E "^package:|^sdkVersion|^targetSdkVersion|^application-label:|^launchable-activity|^native-code|^uses-permission" 
+              echo; echo "== manifest components"
+              "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E "E: (activity|service|receiver)|A: android:name|BIND_ACCESSIBILITY" | head -30
+              echo; echo "== apksigner verify"
+              "$BT/apksigner" verify --print-certs -v "$APK" 2>&1 | head -14
+            } > evidence/apk-inspection.txt 2>&1
+            cp "$APK" apks/app-release.apk
+          fi
+          cp app/build/outputs/apk/debug/app-debug.apk apks/ 2>/dev/null || true
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk apks/ 2>/dev/null || true
+          ls -l apks
+
+      - name: Summarise unit test results
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY' > evidence/unit-tests.txt
+          import glob, xml.etree.ElementTree as ET
+          total=fail=err=skip=0
+          for f in sorted(glob.glob("app/build/test-results/testDebugUnitTest/*.xml")):
+              r=ET.parse(f).getroot()
+              t,fl,e,s=(int(r.get(k,0)) for k in ("tests","failures","errors","skipped"))
+              total+=t;fail+=fl;err+=e;skip+=s
+              print(f"{r.get('name')}: tests={t} failures={fl} errors={e} skipped={s}")
+              for tc in r.iter("testcase"):
+                  status="FAIL" if (tc.find("failure") is not None or tc.find("error") is not None) else "ok"
+                  print(f"   [{status}] {tc.get('name')}")
+          print(f"TOTAL tests={total} failures={fail} errors={err} skipped={skip}")
+          PY
+          cat evidence/unit-tests.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: apks/
+          if-no-files-found: error
+
+      - name: Publish build log and evidence to ci-log branch
         if: always()
         shell: bash
         run: |
           mkdir -p /tmp/lg && cd /tmp/lg
-          { echo "run ${{ github.run_number }} status ${{ job.status }} sha ${{ github.sha }}"; tail -n 400 "$GITHUB_WORKSPACE/build.log" 2>/dev/null || true; } > build-tail.log
+          { echo "run ${{ github.run_number }} status ${{ job.status }} sha ${{ github.sha }} ref ${{ github.ref_name }}"; tail -n 400 "$GITHUB_WORKSPACE/build.log" 2>/dev/null || true; } > build-tail.log
+          cp -r "$GITHUB_WORKSPACE/evidence" . 2>/dev/null || true
           git init -q -b ci-log
-          git config user.name "lucid-ci"
-          git config user.email "ci@users.noreply.github.com"
-          git add build-tail.log
-          git commit -qm "build log ${{ github.run_number }}"
+          git config user.name "lucid-ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A; git commit -qm "build log ${{ github.run_number }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-log
 
-      - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk Lucid-Debloater.apk
+  android10-e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Android 10 (API 29) emulator tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash ci/e2e-android10.sh
+
+      - name: Publish evidence to ci-e2e branch
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/ev && cd /tmp/ev
+          cp -r "$GITHUB_WORKSPACE/evidence" . 2>/dev/null || mkdir evidence
+          echo "run ${{ github.run_number }} sha ${{ github.sha }} ref ${{ github.ref_name }}" > evidence/RUN.txt
+          git init -q -b ci-e2e
+          git config user.name "lucid-ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A; git commit -qm "android 10 evidence ${{ github.run_number }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-e2e
+
+  release:
+    needs: [build, android10-e2e]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+      - name: Name the APK
+        run: cp apks/app-release.apk Lucid-Debloater.apk
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Lucid 1.0.${{ github.run_number }}
+          tag_name: v1.1.${{ github.run_number }}${{ github.ref_name != 'main' && '-android10-dev' || '' }}
+          name: Lucid 1.1.${{ github.run_number }}${{ github.ref_name != 'main' && ' (Android 10 compatibility, dev branch)' || '' }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ github.ref_name != 'main' }}
+          make_latest: ${{ github.ref_name == 'main' }}
+          body: |
+            Built from `${{ github.ref_name }}` @ ${{ github.sha }}.
+            Android 10 emulator test result for this run: **${{ needs.android10-e2e.result }}**.
+            Evidence: branch `ci-e2e` (emulator run) and `ci-log` (unit tests, APK inspection).
           files: Lucid-Debloater.apk
-          make_latest: true

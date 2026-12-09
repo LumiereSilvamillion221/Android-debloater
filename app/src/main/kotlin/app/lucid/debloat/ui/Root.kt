@@ -35,12 +35,14 @@ fun LucidRoot(vm: MainViewModel = viewModel()) {
     val pending by vm.pending.collectAsState()
     val op by vm.op.collectAsState()
     val needConnect by vm.needConnect.collectAsState()
+    val needAssist by vm.needAssist.collectAsState()
 
-    BackHandler(enabled = detail != null || pending != null || needConnect || op?.finished == true || tab != Tab.APPS) {
+    BackHandler(enabled = detail != null || pending != null || needConnect != null || needAssist || op?.finished == true || tab != Tab.APPS) {
         when {
             op?.finished == true -> vm.op.value = null
             pending != null -> vm.pending.value = null
-            needConnect -> vm.needConnect.value = false
+            needConnect != null -> vm.needConnect.value = null
+            needAssist -> vm.needAssist.value = false
             detail != null -> vm.detail.value = null
             else -> vm.setTab(Tab.APPS)
         }
@@ -91,6 +93,7 @@ fun LucidRoot(vm: MainViewModel = viewModel()) {
         DetailSheet(vm, detail)
         ConfirmDialog(vm, pending)
         NeedConnectDialog(vm, needConnect)
+        NeedAssistDialog(vm, needAssist)
         ProgressDialog(vm, op)
     }
 }

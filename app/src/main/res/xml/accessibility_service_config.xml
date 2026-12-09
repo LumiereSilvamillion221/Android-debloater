@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lucid's no-computer mode. The service only receives events from the Settings app and the
+  system's uninstall dialog, and it only ever taps Disable / Enable on an app's info page.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/accessibility_description"
+    android:notificationTimeout="150"
+    android:packageNames="com.android.settings,com.android.packageinstaller,com.google.android.packageinstaller" />
