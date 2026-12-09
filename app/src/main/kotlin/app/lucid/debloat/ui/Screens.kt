@@ -241,7 +241,6 @@ fun AppListScreen(vm: MainViewModel, restore: Boolean, modifier: Modifier = Modi
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlassChip("Known bloat", counts.first, filter == Filter.BLOAT) { vm.setFilter(Filter.BLOAT) }
                 GlassChip("All system", counts.second, filter == Filter.SYSTEM) { vm.setFilter(Filter.SYSTEM) }
-                GlassChip("Your apps", counts.third, filter == Filter.USER) { vm.setFilter(Filter.USER) }
             }
         }
         Spacer(Modifier.height(10.dp))

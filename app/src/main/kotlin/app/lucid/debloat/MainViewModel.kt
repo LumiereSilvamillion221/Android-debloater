@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class Tab { APPS, RESTORE, CONNECT }
-enum class Filter { BLOAT, SYSTEM, USER }
+enum class Filter { BLOAT, SYSTEM }
 
 data class Pending(val act: Act, val items: List<AppItem>)
 
@@ -54,11 +54,14 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
 
     /** Apps shown on the Apps tab: present and enabled. */
     val visible: StateFlow<List<AppItem>> = combine(allApps, filter, query, tab) { apps, f, q, t ->
-        val base = if (t == Tab.RESTORE) apps.filter { !it.installed || !it.enabled } else apps.filter { it.installed && it.enabled }
+        val base = if (t == Tab.RESTORE) {
+            apps.filter { it.isSystem && (!it.installed || !it.enabled) }
+        } else {
+            apps.filter { it.isSystem && it.installed && it.enabled }
+        }
         val byFilter = if (t == Tab.RESTORE) base else when (f) {
             Filter.BLOAT -> base.filter { it.curated && it.rating != Rating.ESSENTIAL }
-            Filter.SYSTEM -> base.filter { it.isSystem }
-            Filter.USER -> base.filter { !it.isSystem }
+            Filter.SYSTEM -> base
         }
         val needle = q.trim()
         val searched = if (needle.isEmpty()) byFilter else byFilter.filter {
@@ -71,14 +74,10 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Counts for the filter chips. */
-    val counts: StateFlow<Triple<Int, Int, Int>> = allApps.combine(tab) { apps, _ ->
-        val live = apps.filter { it.installed && it.enabled }
-        Triple(
-            live.count { it.curated && it.rating != Rating.ESSENTIAL },
-            live.count { it.isSystem },
-            live.count { !it.isSystem },
-        )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, Triple(0, 0, 0))
+    val counts: StateFlow<Pair<Int, Int>> = allApps.combine(tab) { apps, _ ->
+        val live = apps.filter { it.isSystem && it.installed && it.enabled }
+        Pair(live.count { it.curated && it.rating != Rating.ESSENTIAL }, live.size)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, Pair(0, 0))
 
     init {
         refresh()
