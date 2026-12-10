@@ -15,8 +15,9 @@ android {
         versionCode = 2
         versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Phones only. Drops x86 emulator libs from Conscrypt to keep the APK small.
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        // Phones only by default. CI passes -PwithX86=true to also build an emulator-runnable copy for testing.
+        val withX86 = providers.gradleProperty("withX86").isPresent
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") + (if (withX86) listOf("x86_64") else emptyList()) }
     }
 
     // Personal sideload key, committed on purpose so every build updates the previous one in place.

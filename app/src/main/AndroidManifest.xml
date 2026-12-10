@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Needed for the local socket to this phone's own adbd (127.0.0.1) -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -11,6 +12,11 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <!-- Pairing-code entry from the notification shade -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Merged in by a dependency; Lucid does not use them. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
 
     <application
         android:name=".LucidApp"

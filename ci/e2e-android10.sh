@@ -25,7 +25,7 @@ sh_ pm list packages -d | sort > "$OUT/pm-disabled-before.txt"
 
 # ---------------------------------------------------------------- 1. release APK installs and launches
 note ""; note "## 1. Install and launch the RELEASE APK"
-adb install -r "$APKS/app-release.apk" > "$OUT/01-install-release.txt" 2>&1
+adb install -r "$APKS/app-release-x86.apk" > "$OUT/01-install-release.txt" 2>&1
 cat "$OUT/01-install-release.txt"
 grep -q "Success" "$OUT/01-install-release.txt" && note "install: Success" || { note "install: FAILED"; FAIL=1; }
 sh_ dumpsys package $PKG | grep -E "versionCode|versionName|minSdk|targetSdk|codePath|installerPackageName|pkgFlags" | head -12 > "$OUT/01-dumpsys-package.txt"
@@ -75,7 +75,8 @@ run_phase() {  # name classes
 note ""; note "## 2. Phase 1: stock Android 10, NOTHING activated (no PC, no ADB over TCP)"
 run_phase phase1 app.lucid.debloat.ScannerTest,app.lucid.debloat.Android10ProbeTest,app.lucid.debloat.NoPcDisableTest
 sh_ pm list packages -d | sort > "$OUT/pm-disabled-after-phase1.txt"
-diff "$OUT/pm-disabled-before.txt" "$OUT/pm-disabled-after-phase1.txt" > /dev/null && note "no app left disabled after phase 1" || { note "phase 1 left apps disabled:"; diff "$OUT/pm-disabled-before.txt" "$OUT/pm-disabled-after-phase1.txt" | tee -a "$OUT/SUMMARY.txt"; }
+note "disabled-package diff after phase 1 (informational; the emulator itself disables hardware-less apps such as NFC):"
+diff "$OUT/pm-disabled-before.txt" "$OUT/pm-disabled-after-phase1.txt" | sed 's/^/   /' | tee -a "$OUT/SUMMARY.txt" || true
 
 # ---------------------------------------------------------------- 3. phase 2: the one-time computer step, then Lucid's ADB backend
 note ""; note "## 3. Phase 2: one-time 'adb tcpip 5555' from this host (stands in for a computer), then Lucid's ADB backend"
@@ -84,7 +85,8 @@ for i in $(seq 1 40); do sleep 2; [ "$(sh_ echo ok 2>/dev/null)" = "ok" ] && bre
 echo "service.adb.tcp.port now: '$(sh_ getprop service.adb.tcp.port)'" | tee -a "$OUT/20-tcpip.txt"
 run_phase phase2 app.lucid.debloat.AdbLoopbackTest
 sh_ pm list packages -d | sort > "$OUT/pm-disabled-after-phase2.txt"
-diff "$OUT/pm-disabled-before.txt" "$OUT/pm-disabled-after-phase2.txt" > /dev/null && note "no app left disabled after phase 2" || note "phase 2 left apps disabled"
+note "disabled-package diff after phase 2 (informational):"
+diff "$OUT/pm-disabled-before.txt" "$OUT/pm-disabled-after-phase2.txt" | sed 's/^/   /' | tee -a "$OUT/SUMMARY.txt" || true
 
 note ""; note "RESULT: $([ $FAIL = 0 ] && echo PASS || echo FAIL)"
 exit $FAIL

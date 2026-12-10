@@ -27,14 +27,12 @@ jobs:
         with:
           gradle-version: "8.10.2"
 
-      - name: Unit tests and builds (debug, instrumented-test, release)
+      - name: Unit tests and the production release build (ARM phones)
         shell: bash
         run: |
-          gradle --continue --stacktrace --no-daemon \
-            :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease \
-            2>&1 | tee build.log
+          gradle --continue --stacktrace --no-daemon :app:testDebugUnitTest :app:assembleRelease 2>&1 | tee build.log
 
-      - name: Inspect the release APK
+      - name: Inspect the production release APK
         if: always()
         shell: bash
         run: |
@@ -43,18 +41,25 @@ jobs:
           if [ -f "$APK" ]; then
             BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
             {
-              echo "== file"; ls -l "$APK"
+              echo "== file"; ls -l "$APK"; sha256sum "$APK"
               echo; echo "== aapt2 dump badging (identity, SDK levels, permissions)"
-              "$BT/aapt2" dump badging "$APK" | grep -E "^package:|^sdkVersion|^targetSdkVersion|^application-label:|^launchable-activity|^native-code|^uses-permission" 
+              "$BT/aapt2" dump badging "$APK" | grep -E "^package:|[sS]dkVersion|^application-label:|^launchable-activity|^native-code|^uses-permission"
               echo; echo "== manifest components"
-              "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E "E: (activity|service|receiver)|A: android:name|BIND_ACCESSIBILITY" | head -30
+              "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E "E: (activity|service|receiver)|BIND_ACCESSIBILITY"
               echo; echo "== apksigner verify"
               "$BT/apksigner" verify --print-certs -v "$APK" 2>&1 | head -14
             } > evidence/apk-inspection.txt 2>&1
             cp "$APK" apks/app-release.apk
           fi
-          cp app/build/outputs/apk/debug/app-debug.apk apks/ 2>/dev/null || true
-          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk apks/ 2>/dev/null || true
+
+      - name: Emulator-runnable test builds (same code, adds x86_64 native libs)
+        shell: bash
+        run: |
+          gradle --continue --stacktrace --no-daemon -PwithX86=true \
+            :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease 2>&1 | tee -a build.log
+          cp app/build/outputs/apk/release/app-release.apk apks/app-release-x86.apk
+          cp app/build/outputs/apk/debug/app-debug.apk apks/
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk apks/
           ls -l apks
 
       - name: Summarise unit test results
@@ -116,6 +121,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 29
+          profile: pixel_3
           target: google_apis
           arch: x86_64
           ram-size: 3072M
