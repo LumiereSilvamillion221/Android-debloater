@@ -1,0 +1,19 @@
+app.lucid.debloat.BackendPlannerTest: tests=7 failures=0 errors=0 skipped=0
+   [ok] removeNeedsAdbEvenWithAssist
+   [ok] restoreOfDisabledAppsWorksWithAssist
+   [ok] disableWorksWithoutAdbWhenAssistIsOn
+   [ok] restoreOfRemovedAppsNeedsAdb
+   [ok] itemActionPicksTheRightCommand
+   [ok] disableAsksForAssistWhenOff
+   [ok] adbHandlesEverything
+app.lucid.debloat.KnownAppsTest: tests=5 failures=0 errors=0 skipped=0
+   [ok] vendorDefaultsAreNotCuratedButListedBloatIs
+   [ok] corePackagesAreEssential
+   [ok] unknownPackagesHaveNoRating
+   [ok] exactEntryBeatsVendorPrefix
+   [ok] longestPrefixWins
+app.lucid.debloat.TextMatcherTest: tests=3 failures=0 errors=0 skipped=0
+   [ok] labelCheckProtectsAgainstStalePages
+   [ok] matchesCandidatesOnlyExactly
+   [ok] normalizeIgnoresCaseSpacingAndEllipsis
+TOTAL tests=15 failures=0 errors=0 skipped=0

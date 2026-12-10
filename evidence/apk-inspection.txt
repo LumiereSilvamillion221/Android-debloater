@@ -1,0 +1,41 @@
+== file
+-rw-r--r-- 1 runner runner 13458100 Dec 10 10:08 app/build/outputs/apk/release/app-release.apk
+8dd810c000a054e481620dacd649885f6c080071759f8da57cc4c2ba748b3d2e  app/build/outputs/apk/release/app-release.apk
+
+== aapt2 dump badging (identity, SDK levels, permissions)
+package: name='app.lucid.debloat' versionCode='2' versionName='1.1.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+minSdkVersion:'26'
+targetSdkVersion:'34'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'
+uses-permission: name='android.permission.QUERY_ALL_PACKAGES'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='app.lucid.debloat.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Lucid'
+launchable-activity: name='app.lucid.debloat.MainActivity'  label='' icon=''
+native-code: 'arm64-v8a' 'armeabi-v7a'
+
+== manifest components
+          E: activity (line=38)
+          E: receiver (line=49)
+          E: service (line=53)
+            A: http://schemas.android.com/apk/res/android:permission(0x01010006)="android.permission.BIND_ACCESSIBILITY_SERVICE" (Raw: "android.permission.BIND_ACCESSIBILITY_SERVICE")
+          E: receiver (line=82)
+
+== apksigner verify
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=Lucid Debloater, O=Lucid
+V2 Signer: certificate SHA-256 digest: 4bb1ddfaeb1411292c8119649cb1c0a33b58816d1399504cabca4d180ca48178
+V2 Signer: certificate SHA-1 digest: 4680afb3465ed4c693979e24ec788f791c0258fb
+V2 Signer: certificate MD5 digest: 6b315f1918e2515ab64e1e914b396a17
+V2 Signer: key algorithm: RSA
