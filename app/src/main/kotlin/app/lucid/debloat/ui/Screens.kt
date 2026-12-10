@@ -104,12 +104,13 @@ fun AppIcon(item: AppItem, size: Dp) {
 // ---------- Shared bits ----------
 
 @Composable
-fun ConnPill(conn: ConnState, onClick: () -> Unit) {
-    val (color, text) = when (conn) {
-        is ConnState.Connected -> Palette.Mint to "Connected"
-        is ConnState.Working -> Palette.Citrine to "Connecting"
-        is ConnState.Failed -> Palette.Bloom to "Not connected"
-        ConnState.Disconnected -> Palette.IceFaint to "Not connected"
+fun ConnPill(conn: ConnState, helperOn: Boolean, onClick: () -> Unit) {
+    val (color, text) = when {
+        conn is ConnState.Connected -> Palette.Mint to "Connected"
+        conn is ConnState.Working -> Palette.Citrine to "Connecting"
+        helperOn -> Palette.Mint to "Helper on"
+        conn is ConnState.Failed -> Palette.Bloom to "Not connected"
+        else -> Palette.IceFaint to "Not connected"
     }
     Row(
         Modifier
@@ -213,6 +214,7 @@ fun AppListScreen(vm: MainViewModel, restore: Boolean, modifier: Modifier = Modi
     val query by vm.query.collectAsState()
     val counts by vm.counts.collectAsState()
     val conn by vm.adb.state.collectAsState()
+    val helperOn by vm.assistConnected.collectAsState()
 
     Column(modifier.fillMaxSize()) {
         Row(
@@ -232,7 +234,7 @@ fun AppListScreen(vm: MainViewModel, restore: Boolean, modifier: Modifier = Modi
                     Text("Clear out what you don't use", style = Type.Small)
                 }
             }
-            ConnPill(conn) { vm.setTab(Tab.CONNECT) }
+            ConnPill(conn, helperOn) { vm.setTab(Tab.CONNECT) }
         }
         Spacer(Modifier.height(14.dp))
         GlassSearchField(query, { vm.query.value = it }, "Search apps or package names")

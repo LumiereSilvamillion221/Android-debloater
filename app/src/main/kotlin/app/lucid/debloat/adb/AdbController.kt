@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.SystemClock
+import android.util.Log
 import app.lucid.debloat.data.Act
 import io.github.muntashirakon.adb.AdbPairingRequiredException
 import io.github.muntashirakon.adb.android.AdbMdns
@@ -49,7 +51,8 @@ class AdbController(private val app: Application) {
 
     val supportsWirelessDebugging: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
-    suspend fun connect(): Boolean = withContext(Dispatchers.IO) {
+    /** [silent] is for the automatic attempt at launch: failing quietly is normal and shouldn't show an error. */
+    suspend fun connect(silent: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         connectLock.withLock {
             if (manager.isConnected) {
                 state.value = ConnState.Connected(lastVia)
@@ -67,23 +70,29 @@ class AdbController(private val app: Application) {
                     state.value = ConnState.Failed("This phone isn't paired with Lucid yet.", needsPairing = true)
                     return@withLock false
                 } catch (e: Throwable) {
+                    Log.w(TAG, "wireless connect failed", e)
                     lastError = e
                 }
             }
 
             try {
                 val port = classicPort
-                if (manager.connect("127.0.0.1", port) && manager.isConnected) {
+                val t0 = SystemClock.elapsedRealtime()
+                val connectedNow = manager.connect("127.0.0.1", port)
+                Log.i(TAG, "tcp connect(127.0.0.1:$port) returned $connectedNow isConnected=${manager.isConnected} after ${SystemClock.elapsedRealtime() - t0}ms")
+                if (connectedNow && manager.isConnected) {
                     return@withLock markConnected("ADB over TCP, port $port")
                 }
+                if (lastError == null) lastError = java.io.IOException("No reply from adbd on port $port within the timeout")
             } catch (e: AdbPairingRequiredException) {
                 state.value = ConnState.Failed("This phone isn't paired with Lucid yet.", needsPairing = true)
                 return@withLock false
             } catch (e: Throwable) {
+                Log.w(TAG, "tcp connect failed", e)
                 if (lastError == null) lastError = e
             }
 
-            state.value = ConnState.Failed(friendly(lastError))
+            state.value = if (silent) ConnState.Disconnected else ConnState.Failed(friendly(lastError))
             false
         }
     }
@@ -103,6 +112,7 @@ class AdbController(private val app: Application) {
             !supportsWirelessDebugging && (msg.contains("refused", true) || msg.contains("failed to connect", true)) ->
                 "Nothing is listening on port $classicPort. Run `adb tcpip $classicPort` from a computer first."
             msg.isNotEmpty() -> msg
+            e != null -> "Couldn't connect (${e.javaClass.simpleName})."
             else -> "Couldn't connect."
         }
     }
@@ -192,6 +202,7 @@ class AdbController(private val app: Application) {
     }
 
     companion object {
+        private const val TAG = "LucidAdb"
         private val PKG_RE = Regex("^[A-Za-z0-9._]+$")
     }
 }

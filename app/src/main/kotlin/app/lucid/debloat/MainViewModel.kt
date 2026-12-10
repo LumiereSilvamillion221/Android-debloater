@@ -103,7 +103,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
         refresh()
         // Quietly reconnect on launch if this phone is already set up
         if (adb.hasPaired || !adb.supportsWirelessDebugging) {
-            viewModelScope.launch { adb.connect() }
+            viewModelScope.launch { adb.connect(silent = true) }
         }
     }
 

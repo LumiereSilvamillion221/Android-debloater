@@ -59,7 +59,7 @@ cat "$OUT/03-install-debug.txt"
 run_phase() {  # name classes
   local name=$1 classes=$2
   adb logcat -c
-  adb logcat -v time LucidEvidence:I LucidA11y:I AndroidRuntime:E '*:S' > "$OUT/evidence-$name.log" &
+  adb logcat -v time LucidEvidence:I LucidA11y:I LucidAdb:V System.err:W AndroidRuntime:E '*:S' > "$OUT/evidence-$name.log" &
   local lp=$!
   adb shell am instrument -w -r -e class "$classes" $PKG.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/10-$name-instrument.txt" 2>&1
   sleep 2; kill $lp 2>/dev/null
@@ -83,7 +83,7 @@ note ""; note "## 3. Phase 2: one-time 'adb tcpip 5555' from this host (stands i
 adb tcpip 5555 > "$OUT/20-tcpip.txt" 2>&1; cat "$OUT/20-tcpip.txt"
 for i in $(seq 1 40); do sleep 2; [ "$(sh_ echo ok 2>/dev/null)" = "ok" ] && break; done
 echo "service.adb.tcp.port now: '$(sh_ getprop service.adb.tcp.port)'" | tee -a "$OUT/20-tcpip.txt"
-run_phase phase2 app.lucid.debloat.AdbLoopbackTest
+run_phase phase2 app.lucid.debloat.AdbLoopbackProbeTest,app.lucid.debloat.AdbLoopbackTest
 sh_ pm list packages -d | sort > "$OUT/pm-disabled-after-phase2.txt"
 note "disabled-package diff after phase 2 (informational):"
 diff "$OUT/pm-disabled-before.txt" "$OUT/pm-disabled-after-phase2.txt" | sed 's/^/   /' | tee -a "$OUT/SUMMARY.txt" || true
