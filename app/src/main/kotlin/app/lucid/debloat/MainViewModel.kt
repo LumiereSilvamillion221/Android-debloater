@@ -75,7 +75,7 @@ class MainViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Apps shown on the Apps tab: present and enabled. */
     val visible: StateFlow<List<AppItem>> = combine(allApps, filter, query, tab) { apps, f, q, t ->
         val base = if (t == Tab.RESTORE) {
-            apps.filter { it.isSystem && (!it.installed || !it.enabled) }
+            apps.filter { it.isSystem && (!it.installed || it.userDisabled) }
         } else {
             apps.filter { it.isSystem && it.installed && it.enabled }
         }

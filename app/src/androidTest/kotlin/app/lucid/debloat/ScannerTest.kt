@@ -20,6 +20,7 @@ class ScannerTest {
         Evidence.log("scan", "total=${apps.size} system=${system.size} removedOrDisabled=${system.count { !it.installed || !it.enabled }}")
         Evidence.log("scan", "known bloat present: " + system.filter { it.curated && it.rating != Rating.ESSENTIAL }.joinToString { "${it.pkg}(${it.rating})" })
         Evidence.log("scan", "locked: " + system.filter { it.locked }.take(12).joinToString { "${it.pkg}[${it.lockReason}]" })
+        Evidence.log("scan", "restore candidates (removed or user-disabled): " + system.filter { !it.installed || it.userDisabled }.joinToString { it.pkg } + " | default-disabled stubs hidden from Restore: " + system.count { it.installed && !it.enabled && !it.userDisabled })
         assertTrue("expected plenty of system apps", system.size > 30)
     }
 

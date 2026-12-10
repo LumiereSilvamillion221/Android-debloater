@@ -23,6 +23,9 @@ object PackageScanner {
             val installed = (ai.flags and ApplicationInfo.FLAG_INSTALLED) != 0
             val isSystem = (ai.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
             val known = KnownApps.lookup(pkg)
+            val setting = runCatching { pm.getApplicationEnabledSetting(pkg) }.getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+            val userDisabled = setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                setting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
 
             var locked = false
             var reason: String? = null
@@ -44,6 +47,7 @@ object PackageScanner {
                 isSystem = isSystem,
                 installed = installed,
                 enabled = ai.enabled,
+                userDisabled = userDisabled,
                 rating = if (isSystem) (known?.rating ?: Rating.UNKNOWN) else Rating.UNKNOWN,
                 note = if (isSystem) known?.note else null,
                 curated = isSystem && known?.curated == true,

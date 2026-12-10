@@ -144,7 +144,8 @@ jobs:
 
   release:
     needs: [build, android10-e2e]
-    if: always() && needs.build.result == 'success'
+    # Only ship a build whose Android 10 emulator tests passed.
+    if: needs.build.result == 'success' && needs.android10-e2e.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -163,6 +164,6 @@ jobs:
           make_latest: ${{ github.ref_name == 'main' }}
           body: |
             Built from `${{ github.ref_name }}` @ ${{ github.sha }}.
-            Android 10 emulator test result for this run: **${{ needs.android10-e2e.result }}**.
+            Published only because the Android 10 (API 29) emulator tests passed for this commit.
             Evidence: branch `ci-e2e` (emulator run) and `ci-log` (unit tests, APK inspection).
           files: Lucid-Debloater.apk
