@@ -24,8 +24,9 @@ class TextMatcherTest {
         assertTrue(TextMatcher.containsLabel("Android Easter Egg", "Android Easter Egg"))
         assertTrue(TextMatcher.containsLabel("App info: Maps", "Maps"))
         assertFalse(TextMatcher.containsLabel("Maps", "Gmail"))
-        // short labels must match exactly so "Mail" doesn't match "Email settings"
+        // whole words only, so "Mail" doesn't match inside "Email settings"
         assertFalse(TextMatcher.containsLabel("Email settings", "Mail"))
         assertFalse(TextMatcher.containsLabel("", "Maps"))
+        assertTrue(TextMatcher.containsLabel("Photos (system app)", "Photos"))
     }
 }
