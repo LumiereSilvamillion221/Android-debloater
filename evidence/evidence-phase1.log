@@ -1,0 +1,124 @@
+--------- beginning of main
+--------- beginning of system
+12-10 10:11:48.766 I/LucidEvidence( 6312): [scan] stateOf(com.android.egg) installed=true enabled=true
+12-10 10:11:48.778 I/LucidEvidence( 6312): [scan] total=178 system=176 removedOrDisabled=5
+12-10 10:11:48.781 I/LucidEvidence( 6312): [scan] known bloat present: com.google.android.youtube(SAFE), com.google.android.googlequicksearchbox(CAUTION), com.android.htmlviewer(SAFE), com.android.companiondevicemanager(CAUTION), com.google.android.apps.messaging(CAUTION), com.google.android.configupdater(CAUTION), com.android.simappdialog(CAUTION), com.android.camera2(CAUTION), com.android.egg(SAFE), com.android.stk(CAUTION), com.android.backupconfirm(CAUTION), com.google.android.deskclock(CAUTION), com.google.android.gm(CAUTION), com.google.android.setupwizard(CAUTION), com.android.sharedstoragebackup(CAUTION), com.google.android.music(SAFE), com.android.printspooler(CAUTION), com.android.dreams.basic(SAFE), com.android.bips(SAFE), com.android.musicfx(CAUTION), com.google.android.apps.docs(SAFE), com.google.android.apps.maps(SAFE), com.android.cellbroadcastreceiver(CAUTION), com.google.android.syncadapters.contacts(CAUTION), com.android.chrome(CAUTION), com.google.android.tts(CAUTION), com.google.android.partnersetup(CAUTION), com.google.android.videos(SAFE), com.google.android.feedback(SAFE), com.google.android.printservice.recommendation(SAFE), com.google.android.apps.photos(CAUTION), com.google.android.calendar(CAUTION), com.android.managedprovisioning(CAUTION), com.android.wallpaper.livepicker(SAFE), com.android.bookmarkprovider(SAFE), com.google.android.projection.gearhead(SAFE), com.android.wallpaperbackup(SAFE), com.android.emergency(CAUTION), com.android.traceur(SAFE), com.google.android.inputmethod.latin(CAUTION)
+12-10 10:11:48.782 I/LucidEvidence( 6312): [scan] locked: com.android.internal.display.cutout.emulation.corner[Android internals], com.google.android.ext.services[Google system extensions], com.android.internal.display.cutout.emulation.double[Android internals], com.android.providers.telephony[Core data provider (contacts, media, settings…)], com.android.providers.calendar[Core data provider (contacts, media, settings…)], com.android.providers.media[Core data provider (contacts, media, settings…)], com.android.theme.icon.square[Theme overlay], com.google.android.ext.shared[Google system extensions], com.android.internal.systemui.navbar.gestural_wide_back[Android internals], com.android.theme.color.cinnamon[Theme overlay], com.android.theme.icon_pack.rounded.systemui[Theme overlay], com.android.systemui.emulation.pixel_2_xl[System UI component]
+12-10 10:11:48.783 I/LucidEvidence( 6312): [scan] restore candidates (removed or user-disabled): com.android.nfc | default-disabled stubs hidden from Restore: 4
+12-10 10:11:48.917 I/LucidEvidence( 6312): [exec-pm] pm disable-user as app uid -> Security exception: Attempt to change component state; pid=6340, uid=10147, package=com.android.egg  java.lang.SecurityException: Attempt to change component state; pid=6340, uid=10147, package=com.android.egg 	at com.android.server.pm.Pack
+12-10 10:11:49.237 I/LucidEvidence( 6312): [exec-setprop] service.adb.tcp.port before='' after setprop=''
+12-10 10:11:49.378 I/LucidEvidence( 6312): [binder] IPackageManager.setApplicationEnabledSetting(com.android.egg) -> SecurityException: Attempt to change component state; pid=6312, uid=10147, package=com.android.egg
+12-10 10:11:59.439 I/LucidEvidence( 6312): [pkg-installer] uninstall(com.android.egg) thrown=SecurityException:Neither user 10147 nor current process has android.permission.REQUEST_DELETE_PACKAGES. status=-2147483648 (STATUS_PENDING_USER_ACTION=-1) message=null
+12-10 10:11:59.534 I/LucidEvidence( 6312): [pm-api] setApplicationEnabledSetting(com.android.egg) -> SecurityException: Attempt to change component state; pid=6312, uid=10147, package=com.android.egg
+12-10 10:11:59.546 I/LucidEvidence( 6312): [settings] adb_wifi_enabled=null adb_enabled=1
+12-10 10:11:59.549 I/LucidEvidence( 6312): [env] sdk=29 release=10 model=Android SDK built for x86_64 type=userdebug tags=dev-keys
+12-10 10:11:59.553 I/LucidEvidence( 6312): [env] ro.debuggable='1'
+12-10 10:11:59.556 I/LucidEvidence( 6312): [env] ro.secure='1'
+12-10 10:11:59.558 I/LucidEvidence( 6312): [env] ro.adb.secure='0'
+12-10 10:11:59.561 I/LucidEvidence( 6312): [env] service.adb.tcp.port=''
+12-10 10:11:59.564 I/LucidEvidence( 6312): [env] persist.adb.tcp.port=''
+12-10 10:11:59.671 I/LucidEvidence( 6312): [env] init.svc.adbd='running'
+12-10 10:11:59.685 I/LucidEvidence( 6312): [adb-loopback] open ports on 127.0.0.1 within 5555..5585: []
+12-10 10:11:59.702 I/LucidEvidence( 6312): [dpm] isDeviceOwnerApp=false isProfileOwnerApp=false
+12-10 10:11:59.703 I/LucidEvidence( 6312): [dpm] setApplicationHidden without owner -> SecurityException: No active admin ComponentInfo{app.lucid.debloat/app.lucid.debloat.NoSuchAdmin}
+12-10 10:11:59.730 I/LucidA11y( 6312): connected
+12-10 10:11:59.760 I/LucidEvidence( 6312): [assist] accessibility helper connected=true
+12-10 10:12:00.263 W/LucidAdb( 6312): tcp connect failed
+12-10 10:12:00.263 W/LucidAdb( 6312): java.io.IOException
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at io.github.muntashirakon.adb.AdbConnection.<init>(AdbConnection.java:203)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at io.github.muntashirakon.adb.AdbConnection.create(AdbConnection.java:185)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at io.github.muntashirakon.adb.AdbConnection$Builder.build(AdbConnection.java:701)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at io.github.muntashirakon.adb.AbsAdbConnectionManager.connect(AbsAdbConnectionManager.java:379)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at app.lucid.debloat.adb.AdbController$connect$2.invokeSuspend(AdbController.kt:81)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+12-10 10:12:00.263 W/LucidAdb( 6312): Caused by: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5555) from /:: (port 38632): connect failed: ECONNREFUSED (Connection refused)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at libcore.io.IoBridge.connect(IoBridge.java:143)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at java.net.Socket.connect(Socket.java:621)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at java.net.Socket.connect(Socket.java:570)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at java.net.Socket.<init>(Socket.java:450)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at java.net.Socket.<init>(Socket.java:218)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at io.github.muntashirakon.adb.AdbConnection.<init>(AdbConnection.java:200)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	... 12 more
+12-10 10:12:00.263 W/LucidAdb( 6312): Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at libcore.io.Linux.connect(Native Method)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:95)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:136)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:95)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at libcore.io.IoBridge.connectErrno(IoBridge.java:157)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	at libcore.io.IoBridge.connect(IoBridge.java:135)
+12-10 10:12:00.263 W/LucidAdb( 6312): 	... 22 more
+12-10 10:12:01.845 I/LucidEvidence( 6312): [assist] Lucid visible=true
+12-10 10:12:01.950 I/LucidEvidence( 6312): [assist] candidates: com.android.egg, com.android.bips, com.android.traceur, com.android.htmlviewer, com.android.dreams.basic, com.android.wallpaperbackup
+12-10 10:12:03.160 I/LucidA11y( 6312): finish com.android.egg ok=false msg=Android doesn't let you disable this app.
+12-10 10:12:04.618 I/LucidEvidence( 6312): [assist] DISABLE com.android.egg ('Android Q Easter Egg') -> ok=false msg='Android doesn't let you disable this app.' enabledNow=true took=2668ms lucidVisibleAfter=true
+12-10 10:12:06.054 I/LucidA11y( 6312): finish com.android.bips ok=true msg=Done
+12-10 10:12:07.507 I/LucidEvidence( 6312): [assist] DISABLE com.android.bips ('Default Print Service') -> ok=true msg='Done' enabledNow=false took=2888ms lucidVisibleAfter=true
+12-10 10:12:08.032 I/LucidA11y( 6312): finish com.android.traceur ok=false msg=Android doesn't let you disable this app.
+12-10 10:12:09.483 I/LucidEvidence( 6312): [assist] DISABLE com.android.traceur ('System Tracing') -> ok=false msg='Android doesn't let you disable this app.' enabledNow=true took=1975ms lucidVisibleAfter=true
+12-10 10:12:10.528 I/LucidA11y( 6312): finish com.android.htmlviewer ok=true msg=Done
+12-10 10:12:11.980 I/LucidEvidence( 6312): [assist] DISABLE com.android.htmlviewer ('HTML Viewer') -> ok=true msg='Done' enabledNow=false took=2497ms lucidVisibleAfter=true
+12-10 10:12:11.991 I/LucidEvidence( 6312): [assist] oracle: pm list packages -d contains com.android.bips = true
+12-10 10:12:11.991 I/LucidEvidence( 6312): [assist] oracle: pm list packages -d contains com.android.htmlviewer = true
+12-10 10:12:11.991 I/LucidEvidence( 6312): [assist] disabled 2 app(s) in one run: com.android.bips, com.android.htmlviewer
+12-10 10:12:15.265 I/LucidA11y( 6312): finish com.android.bips ok=true msg=Done
+12-10 10:12:16.732 I/LucidEvidence( 6312): [assist] ENABLE com.android.bips -> ok=true msg='Done' enabledNow=true
+12-10 10:12:19.985 I/LucidA11y( 6312): finish com.android.htmlviewer ok=true msg=Done
+12-10 10:12:21.438 I/LucidEvidence( 6312): [assist] ENABLE com.android.htmlviewer -> ok=true msg='Done' enabledNow=true
+12-10 10:12:22.244 W/LucidAdb( 6312): tcp connect failed
+12-10 10:12:22.244 W/LucidAdb( 6312): java.io.IOException
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at io.github.muntashirakon.adb.AdbConnection.<init>(AdbConnection.java:203)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at io.github.muntashirakon.adb.AdbConnection.create(AdbConnection.java:185)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at io.github.muntashirakon.adb.AdbConnection$Builder.build(AdbConnection.java:701)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at io.github.muntashirakon.adb.AbsAdbConnectionManager.connect(AbsAdbConnectionManager.java:379)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at app.lucid.debloat.adb.AdbController$connect$2.invokeSuspend(AdbController.kt:81)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+12-10 10:12:22.244 W/LucidAdb( 6312): Caused by: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5555) from /:: (port 38634): connect failed: ECONNREFUSED (Connection refused)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at libcore.io.IoBridge.connect(IoBridge.java:143)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at java.net.PlainSocketImpl.socketConnect(PlainSocketImpl.java:142)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at java.net.AbstractPlainSocketImpl.doConnect(AbstractPlainSocketImpl.java:390)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at java.net.AbstractPlainSocketImpl.connectToAddress(AbstractPlainSocketImpl.java:230)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:212)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:436)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at java.net.Socket.connect(Socket.java:621)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at java.net.Socket.connect(Socket.java:570)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at java.net.Socket.<init>(Socket.java:450)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at java.net.Socket.<init>(Socket.java:218)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at io.github.muntashirakon.adb.AdbConnection.<init>(AdbConnection.java:200)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	... 12 more
+12-10 10:12:22.244 W/LucidAdb( 6312): Caused by: android.system.ErrnoException: connect failed: ECONNREFUSED (Connection refused)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at libcore.io.Linux.connect(Native Method)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:95)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at libcore.io.BlockGuardOs.connect(BlockGuardOs.java:136)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at libcore.io.ForwardingOs.connect(ForwardingOs.java:95)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at libcore.io.IoBridge.connectErrno(IoBridge.java:157)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	at libcore.io.IoBridge.connect(IoBridge.java:135)
+12-10 10:12:22.244 W/LucidAdb( 6312): 	... 22 more
+12-10 10:12:22.735 I/LucidEvidence( 6312): [batch] selected 4: com.android.htmlviewer, com.android.egg, com.android.bips, com.android.traceur
+12-10 10:12:24.548 I/LucidA11y( 6312): finish com.android.htmlviewer ok=true msg=Done
+12-10 10:12:26.621 I/LucidA11y( 6312): finish com.android.egg ok=false msg=Android doesn't let you disable this app.
+12-10 10:12:29.843 I/LucidA11y( 6312): finish com.android.bips ok=true msg=Done
+12-10 10:12:31.864 I/LucidA11y( 6312): finish com.android.traceur ok=false msg=Android doesn't let you disable this app.
+12-10 10:12:33.581 I/LucidEvidence( 6312): [batch] DISABLE batch finished: succeeded=2 of 4; failures=[Android Q Easter Egg: Android doesn't let you disable this app., System Tracing: Android doesn't let you disable this app.]
+12-10 10:12:33.581 I/LucidEvidence( 6312): [batch] disabled according to the refreshed list: com.android.htmlviewer, com.android.bips
+12-10 10:12:36.993 I/LucidA11y( 6312): finish com.android.htmlviewer ok=true msg=Done
+12-10 10:12:41.652 I/LucidA11y( 6312): finish com.android.bips ok=true msg=Done
+12-10 10:12:43.174 I/LucidEvidence( 6312): [batch] RESTORE batch finished: succeeded=2 of 2; failures=[]

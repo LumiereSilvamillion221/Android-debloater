@@ -1,0 +1,4 @@
+    codePath=/data/app/app.lucid.debloat-7nrHVTxFrhYQr9QrMiyVfA==
+    versionCode=2 minSdk=26 targetSdk=34
+    versionName=1.1.0
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
