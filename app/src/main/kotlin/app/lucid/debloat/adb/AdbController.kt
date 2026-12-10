@@ -122,7 +122,14 @@ class AdbController(private val app: Application) {
         state.value = ConnState.Disconnected
     }
 
+    /**
+     * Test hook. When set, commands run through this instead of the ADB transport. It lets the exact `pm`
+     * commands and result parsing be checked with shell privileges on an emulator, whose adbd has no TCP socket.
+     */
+    @Volatile var shellOverride: (suspend (String) -> String)? = null
+
     private suspend fun exec(command: String): String = withContext(Dispatchers.IO) {
+        shellOverride?.let { return@withContext it(command) }
         if (!manager.isConnected && !connect()) error("Not connected to ADB")
         val stream = manager.openStream("shell:$command")
         try {

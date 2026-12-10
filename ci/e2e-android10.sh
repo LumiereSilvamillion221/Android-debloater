@@ -73,17 +73,24 @@ run_phase() {  # name classes
 }
 
 note ""; note "## 2. Phase 1: stock Android 10, NOTHING activated (no PC, no ADB over TCP)"
-run_phase phase1 app.lucid.debloat.ScannerTest,app.lucid.debloat.Android10ProbeTest,app.lucid.debloat.NoPcDisableTest
+run_phase phase1 app.lucid.debloat.ScannerTest,app.lucid.debloat.Android10ProbeTest,app.lucid.debloat.NoPcDisableTest,app.lucid.debloat.BatchViaViewModelTest
 sh_ pm list packages -d | sort > "$OUT/pm-disabled-after-phase1.txt"
 note "disabled-package diff after phase 1 (informational; the emulator itself disables hardware-less apps such as NFC):"
 diff "$OUT/pm-disabled-before.txt" "$OUT/pm-disabled-after-phase1.txt" | sed 's/^/   /' | tee -a "$OUT/SUMMARY.txt" || true
 
 # ---------------------------------------------------------------- 3. phase 2: the one-time computer step, then Lucid's ADB backend
-note ""; note "## 3. Phase 2: one-time 'adb tcpip 5555' from this host (stands in for a computer), then Lucid's ADB backend"
+note ""; note "## 3. Phase 2: Lucid's ADB backend (commands run with shell privileges; the TCP transport can't be tested in an emulator)"
 adb tcpip 5555 > "$OUT/20-tcpip.txt" 2>&1; cat "$OUT/20-tcpip.txt"
 for i in $(seq 1 40); do sleep 2; [ "$(sh_ echo ok 2>/dev/null)" = "ok" ] && break; done
 echo "service.adb.tcp.port now: '$(sh_ getprop service.adb.tcp.port)'" | tee -a "$OUT/20-tcpip.txt"
-run_phase phase2 app.lucid.debloat.AdbLoopbackProbeTest,app.lucid.debloat.AdbLoopbackTest
+{
+  echo "ro.kernel.qemu='$(sh_ getprop ro.kernel.qemu)'  hardware='$(sh_ getprop ro.hardware)'"
+  echo "LISTEN sockets on :15B3 (=5555) inside the guest:"
+  sh_ "cat /proc/net/tcp /proc/net/tcp6" | awk '$4=="0A" {print}' | grep -i ":15B3" || echo "   (none: adbd in an emulator uses a QEMU pipe, not TCP; see AOSP transport_local.cpp use_qemu_goldfish)"
+  echo "accessibility services Android sees for Lucid:"
+  sh_ dumpsys accessibility | grep -i -A3 "lucid" | head -12
+} | tee "$OUT/21-adbd-socket-check.txt"
+run_phase phase2 app.lucid.debloat.AdbCommandsTest,app.lucid.debloat.AdbLoopbackProbeTest,app.lucid.debloat.AdbLoopbackTest
 sh_ pm list packages -d | sort > "$OUT/pm-disabled-after-phase2.txt"
 note "disabled-package diff after phase 2 (informational):"
 diff "$OUT/pm-disabled-before.txt" "$OUT/pm-disabled-after-phase2.txt" | sed 's/^/   /' | tee -a "$OUT/SUMMARY.txt" || true

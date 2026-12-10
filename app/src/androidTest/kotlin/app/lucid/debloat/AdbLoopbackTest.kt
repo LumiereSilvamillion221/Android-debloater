@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -20,6 +21,8 @@ class AdbLoopbackTest {
     private val ctx = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test fun disableEnableRemoveRestoreOverLoopbackAdb() = runBlocking {
+        // Android 10's adbd listens on a QEMU pipe, not TCP, inside an emulator. This only makes sense on a real phone.
+        assumeFalse("emulator adbd has no TCP socket", android.os.Build.HARDWARE in setOf("goldfish", "ranchu"))
         val adb = (ctx.applicationContext as LucidApp).adb
         val connected = adb.connect()
         Evidence.log("adb", "connect=$connected state=${adb.state.value}")
