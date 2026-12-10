@@ -1,0 +1,23 @@
+--------- beginning of system
+--------- beginning of main
+12-10 10:12:49.212 I/LucidEvidence( 7036): [adb-cmd] > pm disable-user --user 0 com.android.egg
+12-10 10:12:49.212 I/LucidEvidence( 7036): [adb-cmd] < Package com.android.egg new state: disabled-user
+12-10 10:12:49.262 I/LucidEvidence( 7036): [adb-cmd] DISABLE com.android.egg -> ok=true 'Package com.android.egg new state: disabled-user' state=(true, false)
+12-10 10:12:49.307 I/LucidEvidence( 7036): [adb-cmd] > pm enable --user 0 com.android.egg
+12-10 10:12:49.307 I/LucidEvidence( 7036): [adb-cmd] < Package com.android.egg new state: enabled
+12-10 10:12:49.308 I/LucidEvidence( 7036): [adb-cmd] ENABLE com.android.egg -> ok=true 'Package com.android.egg new state: enabled' state=(true, true)
+12-10 10:12:49.492 I/LucidEvidence( 7036): [adb-cmd] > pm uninstall -k --user 0 com.android.egg
+12-10 10:12:49.492 I/LucidEvidence( 7036): [adb-cmd] < Success
+12-10 10:12:49.492 I/LucidEvidence( 7036): [adb-cmd] REMOVE com.android.egg -> ok=true 'Success' state=(false, true)
+12-10 10:12:49.613 I/LucidEvidence( 7036): [adb-cmd] > pm install-existing --user 0 com.android.egg
+12-10 10:12:49.613 I/LucidEvidence( 7036): [adb-cmd] < Package com.android.egg installed for user: 0
+12-10 10:12:49.614 I/LucidEvidence( 7036): [adb-cmd] RESTORE com.android.egg -> ok=true 'Package com.android.egg installed for user: 0' state=(true, true)
+12-10 10:12:49.719 I/LucidEvidence( 7036): [adb-cmd] > pm uninstall -k --user 0 no.such.package.at.all
+12-10 10:12:49.719 I/LucidEvidence( 7036): [adb-cmd] < Failure [not installed for 0]
+12-10 10:12:49.719 I/LucidEvidence( 7036): [adb-cmd] REMOVE of a missing package -> ok=false 'Failure [not installed for 0]'
+12-10 10:12:49.744 I/LucidEvidence( 7036): [adb-cmd] > pm install-existing --user 0 com.android.egg
+12-10 10:12:49.744 I/LucidEvidence( 7036): [adb-cmd] < Package com.android.egg installed for user: 0
+12-10 10:12:49.808 I/LucidEvidence( 7036): [adb-cmd] > pm enable --user 0 com.android.egg
+12-10 10:12:49.808 I/LucidEvidence( 7036): [adb-cmd] < Package com.android.egg new state: enabled
+12-10 10:12:49.812 I/LucidEvidence( 7036): [adb-raw] interfaces: wlan0=fe80::ff:fe00:0%wlan0/fec0::ff:fe00:0/fec0::14d4:1849:bb6a:883c/10.0.2.16, ip6tnl0=, ip_vti0=, hwsim0=, lo=::1/127.0.0.1, sit0=, ip6_vti0=, radio0=fe80::5091:d3ff:fee2:b69d%radio0/fec0::5091:d3ff:fee2:b69d/fec0::94a:1e6:82eb:f7ff/10.0.2.15
+12-10 10:12:49.814 I/LucidEvidence( 7036): [adb-raw] raw handshake failed after 2ms: java.net.ConnectException: failed to connect to /127.0.0.1 (port 5555) from /127.0.0.1 (port 38648) after 3000ms: isConnected failed: ECONNREFUSED (Connection refused)

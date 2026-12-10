@@ -1,0 +1,7 @@
+ro.kernel.qemu='1'  hardware='ranchu'
+LISTEN sockets on :15B3 (=5555) inside the guest:
+   (none: adbd in an emulator uses a QEMU pipe, not TCP; see AOSP transport_local.cpp use_qemu_goldfish)
+accessibility services Android sees for Lucid:
+     Enabled services:{{app.lucid.debloat/app.lucid.debloat.automation.LucidAccessibilityService}}
+     Binding services:{{app.lucid.debloat/app.lucid.debloat.automation.LucidAccessibilityService}}]
+

@@ -1,0 +1,3 @@
+package:com.google.android.apps.inputmethod.hindi
+package:com.google.android.inputmethod.korean
+package:com.google.android.inputmethod.pinyin

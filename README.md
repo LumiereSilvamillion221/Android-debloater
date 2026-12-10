@@ -4,8 +4,10 @@ Remove bloatware system apps on Android, **without root and without Shizuku**.
 
 Lucid runs an ADB client on the phone itself and talks to the phone's own ADB service, so there is no computer in the loop once it's set up.
 
-- Android 11 and newer: pair once through Wireless debugging, then connect.
-- Android 10 and older: switch ADB to network mode once from a computer (`adb tcpip 5555`), then Lucid connects locally.
+- **No computer at all (works on Android 10):** turn on Lucid's accessibility helper and it disables and re-enables
+  apps by tapping Settings → App info for you. See [docs/ANDROID10.md](docs/ANDROID10.md).
+- **Full removal:** needs the ADB link. Android 11 and newer: pair once through Wireless debugging. Android 10 and
+  older: switch ADB to network mode once from a computer (`adb tcpip 5555`), then Lucid connects locally.
 
 Removal uses `pm uninstall -k --user 0`, which hides an app for your user only. The system copy stays on the phone, so everything can be restored from the Restore tab, and a factory reset brings everything back.
 

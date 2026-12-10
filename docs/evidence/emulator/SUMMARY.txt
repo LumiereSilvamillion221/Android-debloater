@@ -1,0 +1,55 @@
+# Lucid on Android 10 (API 29) emulator
+
+## 1. Install and launch the RELEASE APK
+install: Success
+release APK launched and is running (pid 5595)
+no crash in the crash buffer
+
+## 2. Phase 1: stock Android 10, NOTHING activated (no PC, no ADB over TCP)
+phase1: passed=13 failed=0
+class=app.lucid.debloat.ScannerTest	test=reportsTheRealStateOfAPackage
+class=app.lucid.debloat.ScannerTest	test=reportsTheRealStateOfAPackage
+class=app.lucid.debloat.ScannerTest	test=enumeratesSystemAppsOnAndroid10
+class=app.lucid.debloat.ScannerTest	test=enumeratesSystemAppsOnAndroid10
+class=app.lucid.debloat.ScannerTest	test=protectsCoreAndOwnPackages
+class=app.lucid.debloat.ScannerTest	test=protectsCoreAndOwnPackages
+class=app.lucid.debloat.Android10ProbeTest	test=shellCommandsRunAsTheAppUidAreRefused
+class=app.lucid.debloat.Android10ProbeTest	test=shellCommandsRunAsTheAppUidAreRefused
+class=app.lucid.debloat.Android10ProbeTest	test=directBinderCallIsDenied
+class=app.lucid.debloat.Android10ProbeTest	test=directBinderCallIsDenied
+class=app.lucid.debloat.Android10ProbeTest	test=packageInstallerCannotSilentlyUninstallASystemApp
+class=app.lucid.debloat.Android10ProbeTest	test=packageInstallerCannotSilentlyUninstallASystemApp
+class=app.lucid.debloat.Android10ProbeTest	test=packageManagerApiRefusesAnotherAppsState
+class=app.lucid.debloat.Android10ProbeTest	test=packageManagerApiRefusesAnotherAppsState
+class=app.lucid.debloat.Android10ProbeTest	test=noWirelessDebuggingSettingOnAndroid10
+class=app.lucid.debloat.Android10ProbeTest	test=noWirelessDebuggingSettingOnAndroid10
+class=app.lucid.debloat.Android10ProbeTest	test=environment
+class=app.lucid.debloat.Android10ProbeTest	test=environment
+class=app.lucid.debloat.Android10ProbeTest	test=loopbackAdbIsClosedOnAStockDevice
+class=app.lucid.debloat.Android10ProbeTest	test=loopbackAdbIsClosedOnAStockDevice
+class=app.lucid.debloat.Android10ProbeTest	test=deviceOwnerRouteNeedsProvisioning
+class=app.lucid.debloat.Android10ProbeTest	test=deviceOwnerRouteNeedsProvisioning
+class=app.lucid.debloat.NoPcDisableTest	test=disableAndReEnableTwoAppsThroughSettings
+class=app.lucid.debloat.NoPcDisableTest	test=disableAndReEnableTwoAppsThroughSettings
+class=app.lucid.debloat.BatchViaViewModelTest	test=disableThenBringBackABatchWithoutAdb
+class=app.lucid.debloat.BatchViaViewModelTest	test=disableThenBringBackABatchWithoutAdb
+disabled-package diff after phase 1 (informational; the emulator itself disables hardware-less apps such as NFC):
+   0a1,2
+   > package:com.android.nfc
+   > package:com.google.android.apps.enterprise.dmagent
+
+## 3. Phase 2: Lucid's ADB backend (commands run with shell privileges; the TCP transport can't be tested in an emulator)
+phase2: passed=2 failed=0
+class=app.lucid.debloat.AdbCommandsTest	test=disableEnableRemoveRestoreCommandsOnAndroid10
+class=app.lucid.debloat.AdbCommandsTest	test=disableEnableRemoveRestoreCommandsOnAndroid10
+class=app.lucid.debloat.AdbLoopbackProbeTest	test=rawHandshake
+class=app.lucid.debloat.AdbLoopbackProbeTest	test=rawHandshake
+class=app.lucid.debloat.AdbLoopbackTest	test=disableEnableRemoveRestoreOverLoopbackAdb
+class=app.lucid.debloat.AdbLoopbackTest	test=disableEnableRemoveRestoreOverLoopbackAdb
+INSTRUMENTATION_STATUS: stack=org.junit.AssumptionViolatedException: emulator adbd has no TCP socket
+disabled-package diff after phase 2 (informational):
+   0a1,2
+   > package:com.android.nfc
+   > package:com.google.android.apps.enterprise.dmagent
+
+RESULT: PASS

@@ -1,0 +1,7 @@
+Starting: Intent { cmp=app.lucid.debloat/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.lucid.debloat/.MainActivity
+TotalTime: 1910
+WaitTime: 1918
+Complete
